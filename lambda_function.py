@@ -280,6 +280,7 @@ def _create_private_session_response(
     *,
     username: str,
     clear_challenge: bool = False,
+    completed_challenge: Optional[str] = None,
 ) -> dict[str, Any]:
     id_token = _clean_string(auth_result.get("IdToken"))
     if not id_token:
@@ -327,6 +328,14 @@ def _create_private_session_response(
         "expiresAt": expires_at,
         "revokedAt": None,
     }
+    # The last server-validated challenge alone attests to a fresh TOTP sign-in.
+    # Keep this evidence on the private session, outside all public projections.
+    if (
+        completed_challenge == "SOFTWARE_TOKEN_MFA"
+        and domain == "zoositioweb.com.mx"
+        and profile["authProfileId"] == "staff"
+    ):
+        session["blogMfaAt"] = now
     store.put_session(session)
 
     max_age = max(0, expires_at - now)
@@ -733,6 +742,7 @@ def _complete_challenge_response(record: dict[str, Any], profile: dict[str, Any]
         auth_result,
         username=record["username"],
         clear_challenge=True,
+        completed_challenge=record["challengeName"],
     )
 
 
