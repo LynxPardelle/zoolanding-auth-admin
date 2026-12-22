@@ -13,10 +13,10 @@ class RepositoryContractTests(unittest.TestCase):
         normalized = handler.replace("\r\n", "\n")
         self.assertNotIn("lambda_handler_v2", normalized)
         v1_source = normalized.encode("utf-8")
-        self.assertEqual(len(v1_source), 77_378)
+        self.assertEqual(len(v1_source), 77_834)
         self.assertEqual(
             hashlib.sha256(v1_source).hexdigest(),
-            "bef7b3b31ef6643adcbadef4dd1d7d2e7e1f82ed0dbfc3c728d910c8db2de67f",
+            "42d494fb36e51eee54607d1928bbc4c04730734d110ee406c5797c56f1e97e9c",
         )
 
     def test_sam_template_declares_api_lambda_and_three_tables(self):
@@ -71,7 +71,7 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("id-token: write", deploy_test)
         self.assertIn("id-token: write", deploy_prod)
         self.assertIn("AUTH_ADMIN_CONFIG_JSON_BASE64", deploy_test)
-        self.assertIn("AUTH_ADMIN_CONFIG_JSON_BASE64", deploy_prod)
+        self.assertNotIn("AUTH_ADMIN_CONFIG_JSON_BASE64", deploy_prod)
 
         self.assertIn("prepare_test_parameters.py", deploy_test)
         self.assertIn("artifact-ids:", deploy_test)
@@ -80,8 +80,8 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("module.load_config()", parameter_helper)
         self.assertIn("AUTH_ADMIN_ENVIRONMENT", parameter_helper)
 
-        self.assertIn("$RUNNER_TEMP/auth-admin-config.compact.b64", deploy_prod)
-        self.assertIn("auth_admin.load_config()", deploy_prod)
+        self.assertNotIn("sam deploy", deploy_prod)
+        self.assertIn("if: needs.guard.outputs.mode == 'v1-zooblog-devices'", deploy_prod)
         self.assertNotIn('pathlib.Path("auth-admin-config.compact.b64")', deploy_prod)
 
     def test_ci_audits_runtime_and_owner_operator_dependencies(self):
