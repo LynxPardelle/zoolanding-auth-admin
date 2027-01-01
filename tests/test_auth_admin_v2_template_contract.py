@@ -871,33 +871,11 @@ class AuthAdminV2TemplateContractTests(unittest.TestCase):
         self.assertIn('"access-control-allow-origin": ADMIN_ORIGIN', handler)
         self.assertIn('"access-control-allow-credentials": "true"', handler)
 
-    def test_v2_errors_and_throttles_have_dedicated_lambda_alarms(self):
+    def test_deployments_do_not_recreate_optional_monitoring(self):
         template = _template()
-        expected = {
-            "ThnAuthAdminV2ErrorsAlarm": "Errors",
-            "ThnAuthAdminV2ThrottlesAlarm": "Throttles",
-            "ThnAuthAdminV2OwnerOperatorErrorsAlarm": "Errors",
-        }
-        for logical_id, metric in expected.items():
-            with self.subTest(alarm=logical_id):
-                alarm = _resource(template, logical_id)
-                self.assertIn("Type: AWS::CloudWatch::Alarm", alarm)
-                self.assertIn("Namespace: AWS/Lambda", alarm)
-                self.assertIn(f"MetricName: {metric}", alarm)
-                function = (
-                    "ThnAuthAdminV2OwnerOperatorFunction"
-                    if logical_id == "ThnAuthAdminV2OwnerOperatorErrorsAlarm"
-                    else "ThnAuthAdminV2Function"
-                )
-                self.assertIn(f"Ref: {function}", alarm)
-                self.assertIn("TreatMissingData: notBreaching", alarm)
-
-        api_alarm = _resource(template, "ThnAuthAdminV2Api5xxAlarm")
-        self.assertIn("Type: AWS::CloudWatch::Alarm", api_alarm)
-        self.assertIn("Namespace: AWS/ApiGateway", api_alarm)
-        self.assertIn("MetricName: 5xx", api_alarm)
-        self.assertIn("Ref: ThnAuthAdminV2Api", api_alarm)
-        self.assertIn("TreatMissingData: notBreaching", api_alarm)
+        self.assertNotIn("Type: AWS::CloudWatch::Alarm", template)
+        self.assertNotIn("Type: AWS::Logs::MetricFilter", template)
+        self.assertNotIn("DetailedMetricsEnabled: true", template)
 
     def test_v2_private_physical_ids_are_not_exported(self):
         template = _template()
@@ -942,7 +920,7 @@ class AuthAdminV2TemplateContractTests(unittest.TestCase):
             "queryString",
         ):
             self.assertNotIn(forbidden, api)
-        self.assertIn("DetailedMetricsEnabled: true", api)
+        self.assertIn("DetailedMetricsEnabled: false", api)
         self.assertIn("ThrottlingBurstLimit: 10", api)
         self.assertIn("ThrottlingRateLimit: 5", api)
 

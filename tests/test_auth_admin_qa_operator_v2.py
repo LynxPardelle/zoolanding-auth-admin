@@ -274,7 +274,8 @@ class QaOperatorTests(unittest.TestCase):
 
     def test_owner_cli_profile_guard_is_only_change_to_frozen_test_owner_logic(self):
         expected = {'tools/provision_thn_owner.py': '86a236ef036b8360dc54a6be2323a912ce8bb0a09151391f6215a47005d8eb91',
-                    'template.yaml': '3ab843d718d611811acae9aef051281ab598a28c1442dd2ec01d779b687b8f24'}
+                    'template.yaml': '1aa8a6ad5113344f6454758d9f822820ba429219db571cc8f9d8728a7e7b1ec0'}
+        # The reviewed template excludes optional alarms and detailed API metrics.
         # Normalize git checkout line endings; evidence records exact local bytes separately.
         for path, digest in expected.items():
             source = (ROOT / path).read_bytes().replace(b'\r\n', b'\n')

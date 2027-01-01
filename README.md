@@ -269,8 +269,8 @@ complete. These gates keep shared v1 drafts operationally zero-touch.
 
 The former asynchronous-invoke and TOTP-ceremony activation blockers are
 closed in the build-only contract. The owner mediator is reachable only through
-its signed, buffered function URL and still increments the dedicated native
-Lambda `Errors` alarm for sanitized runtime failures. TOTP setup has the narrow
+its signed, buffered function URL. Sanitized runtime failures remain visible
+in the standard Lambda metrics after removal of the dedicated alarms. TOTP setup has the narrow
 five-minute, single-use browser exception described above. The default-off
 template and ordinary-deploy guard still prevent either contract from becoming
 active before the dedicated TEST activation workflow and remaining front-door

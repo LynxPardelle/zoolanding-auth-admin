@@ -943,7 +943,7 @@ Resources:
     Properties:
       StageName: test
       DefaultRouteSettings:
-        DetailedMetricsEnabled: true
+        DetailedMetricsEnabled: false
         ThrottlingBurstLimit: 10
         ThrottlingRateLimit: 5
       AccessLogSettings:
@@ -1381,84 +1381,6 @@ Resources:
           - /
           - - integrations
             - Ref: ThnAuthAdminV2Integration
-
-  ThnAuthAdminV2ErrorsAlarm:
-    Type: AWS::CloudWatch::Alarm
-    Condition: IsThnAuthAdminV2Enabled
-    Properties:
-      AlarmDescription: THN Auth Admin v2 Lambda invocation errors in TEST.
-      Namespace: AWS/Lambda
-      MetricName: Errors
-      Dimensions:
-        - Name: FunctionName
-          Value:
-            Ref: ThnAuthAdminV2Function
-      Statistic: Sum
-      Period: 300
-      EvaluationPeriods: 1
-      DatapointsToAlarm: 1
-      Threshold: 1
-      ComparisonOperator: GreaterThanOrEqualToThreshold
-      TreatMissingData: notBreaching
-
-  ThnAuthAdminV2OwnerOperatorErrorsAlarm:
-    Type: AWS::CloudWatch::Alarm
-    Condition: IsThnAuthAdminV2Enabled
-    Properties:
-      AlarmDescription: THN owner operator mediator Lambda invocation errors in TEST.
-      Namespace: AWS/Lambda
-      MetricName: Errors
-      Dimensions:
-        - Name: FunctionName
-          Value:
-            Ref: ThnAuthAdminV2OwnerOperatorFunction
-      Statistic: Sum
-      Period: 300
-      EvaluationPeriods: 1
-      DatapointsToAlarm: 1
-      Threshold: 1
-      ComparisonOperator: GreaterThanOrEqualToThreshold
-      TreatMissingData: notBreaching
-
-  ThnAuthAdminV2ThrottlesAlarm:
-    Type: AWS::CloudWatch::Alarm
-    Condition: IsThnAuthAdminV2Enabled
-    Properties:
-      AlarmDescription: THN Auth Admin v2 Lambda throttles in TEST.
-      Namespace: AWS/Lambda
-      MetricName: Throttles
-      Dimensions:
-        - Name: FunctionName
-          Value:
-            Ref: ThnAuthAdminV2Function
-      Statistic: Sum
-      Period: 300
-      EvaluationPeriods: 1
-      DatapointsToAlarm: 1
-      Threshold: 1
-      ComparisonOperator: GreaterThanOrEqualToThreshold
-      TreatMissingData: notBreaching
-
-  ThnAuthAdminV2Api5xxAlarm:
-    Type: AWS::CloudWatch::Alarm
-    Condition: IsThnAuthAdminV2Enabled
-    Properties:
-      AlarmDescription: THN Auth Admin v2 HTTP API server responses in TEST.
-      Namespace: AWS/ApiGateway
-      MetricName: 5xx
-      Dimensions:
-        - Name: ApiId
-          Value:
-            Ref: ThnAuthAdminV2Api
-        - Name: Stage
-          Value: test
-      Statistic: Sum
-      Period: 300
-      EvaluationPeriods: 1
-      DatapointsToAlarm: 1
-      Threshold: 1
-      ComparisonOperator: GreaterThanOrEqualToThreshold
-      TreatMissingData: notBreaching
 
 Outputs:
   ApiEndpoint:
